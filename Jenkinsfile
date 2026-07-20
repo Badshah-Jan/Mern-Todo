@@ -11,13 +11,16 @@ pipeline {
         stage('Build & Deploy Stack') {
             steps {
                 sh '''
-                    # Puraane containers stop aur cleanup
-                    docker compose down -v
+                    # Stop compose stack
+                    docker compose down -v --remove-orphans || true
 
-                    # Naye images compile aur build
+                    # Force remove any existing container with same names to prevent conflicts
+                    docker rm -f mongo_db backend_container frontend_container 2>/dev/null || true
+
+                    # Rebuild images
                     docker compose build
 
-                    # Background (-d) me containers run karo
+                    # Launch stack in background
                     docker compose up -d
                 '''
             }
