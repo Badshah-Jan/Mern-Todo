@@ -4,15 +4,20 @@ pipeline {
     stages {
         stage('Checkout Code') {
             steps {
-                git branch: 'main', url: 'https://github.com/chetannada/MERN-Todo.git'
+                git branch: 'main', url: 'https://github.com/Badshah-Jan/Mern-Todo.git'
             }
         }
 
         stage('Build & Deploy Stack') {
             steps {
                 sh '''
+                    # Puraane containers stop aur cleanup
                     docker compose down -v
-                    docker compose build --no-cache
+
+                    # Naye images compile aur build
+                    docker compose build
+
+                    # Background (-d) me containers run karo
                     docker compose up -d
                 '''
             }
@@ -21,7 +26,7 @@ pipeline {
 
     post {
         success {
-            echo '✅ Deployment Successful via Jenkins!'
+            echo '✅ MERN Stack Deployed Successfully via Jenkins!'
         }
         failure {
             echo '❌ Deployment Failed. Check Console Logs.'
