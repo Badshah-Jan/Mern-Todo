@@ -1,0 +1,36 @@
+services:
+  # Tier 3: Database (MongoDB)
+  mongo_db:
+    image: mongo:6.0
+    container_name: mongo_db
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # Tier 2: Backend (Node/Express API)
+  backend_container:
+    build: ./server
+    container_name: backend_container
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGODB_ATLAS_CONNECTION=mongodb://mongo_db:27017/todoApp
+    depends_on:
+      - mongo_db
+
+  # Tier 1: Frontend (React + Nginx Reverse Proxy)
+  frontend_container:
+    build: ./client
+    container_name: frontend_container
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend_container
+
+volumes:
+  mongo_data:
