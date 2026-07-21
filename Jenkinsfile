@@ -17,7 +17,7 @@ pipeline {
                         fi
                         cd mern-todo
                         git pull origin main
-                        docker compose up -d --build
+                        docker-compose up -d --build
                     "
                 '''
             }
