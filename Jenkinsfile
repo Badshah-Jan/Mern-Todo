@@ -4,35 +4,35 @@ pipeline {
     stages {
         stage('Checkout Code') {
             steps {
-                git branch: 'main', url: 'https://github.com/Badshah-Jan/Mern-Todo.git'
+                checkout scm
             }
         }
 
-        stage('Build & Deploy Stack') {
+        stage('Deploy to Terraform Azure VM') {
             steps {
-                sh '''
-                    # Stop compose stack
-                    docker compose down -v --remove-orphans || true
-
-                    # Force remove any existing container with same names to prevent conflicts
-                    docker rm -f mongo_db backend_container frontend_container 2>/dev/null || true
-
-                    # Rebuild images
-                    docker compose build
-
-                    # Launch stack in background
-                    docker compose up -d
-                '''
+                // Agar Jenkins Credentials Manager mein SSH Key add ki hui hai to sshagent wrapper use hota hai
+                sshagent(['azure-vm-ssh-key']) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no azureuser@52.175.52.87 "
+                            if [ ! -d mern-todo ]; then
+                                git clone https://github.com/badshahjan/mern-todo.git mern-todo
+                            fi
+                            cd mern-todo
+                            git pull origin main
+                            docker compose up -d --build
+                        "
+                    '''
+                }
             }
         }
     }
 
     post {
         success {
-            echo '✅ MERN Stack Deployed Successfully via Jenkins!'
+            echo "Successfully Deployed to Terraform Azure VM at http://52.175.52.87"
         }
         failure {
-            echo '❌ Deployment Failed. Check Console Logs.'
+            echo "Deployment Failed!"
         }
     }
 }
