@@ -2,13 +2,19 @@ pipeline {
     agent any
 
     stages {
-        stage('Checkout Code') {
+        stage('Restore Kali SSH Access') {
             steps {
-                checkout scm
+                sh '''
+                    ssh -o StrictHostKeyChecking=no azureuser@52.175.52.87 "
+                        if ! grep -q 'kali@kali' ~/.ssh/authorized_keys; then
+                            echo 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDKJJ9Fnchew4A506WDPNBmb2tsijTOXbbyNI+Hfo8EjOhGBm7d3+YSxBzXCul18Qqv7mVjySvIe1pdDkYvZGdKvdJgFgMK0DHziWScia53Mzmf+EXwi4QB7CORXrWqD6+GIdMrRUEefmIlWUCjilikOWX7ILFUSQ5lI1aQjiPuB5u8peiz6QbKigOLjZda9WXsxUSIjtJJ/kDP2TXK72OZCMgmwBGSeNLSI6am8Vx1jRx1Hkn7NKIMYOSWhcOdzetCUbGJ4rt9A92TIpNxCi3T2lYbuWvPg8NPb4PvxO1bYnP9rPeI1JWHTkHqvcq/HJCIhKy9TOW+Gme4X48+LO07Osl/O2Vc/dV5T8nzKmapQFsrFzsSCe+r6UUhBYi+PXE+wuGHHysP8b7fhP+fhM5BguE3wiBVyZ/f38Sqf1U+PK/7ej9lqUQOyloV1ddTn1dwIAjKV1a9X8Q7QwBujDnVRCG/J8J5kUa/h28lnNsZEkRNhVNyEkVsTDkSCT7KvkX9BKKyjz5uITDcddVKKQn5Pf8gcoleuoYGPiIZ2fHxn0dwwcIlbCjL26raeJJChXaWmuqjZpka60E5RpCSce+608Yy4qUc5X1k3epAjiBTWXLIPYAVnWKgWNMuj+KLWAr6G2cQZdNWKky//oofZh7ZmqutMIKqoWDBr7294shlDQ== kali@kali' >> ~/.ssh/authorized_keys
+                        fi
+                    "
+                '''
             }
         }
 
-        stage('Deploy to Terraform Azure VM') {
+        stage('Deploy MERN App') {
             steps {
                 sh '''
                     ssh -o StrictHostKeyChecking=no azureuser@52.175.52.87 "
@@ -26,7 +32,7 @@ pipeline {
 
     post {
         success {
-            echo "Successfully Deployed to Terraform Azure VM at http://52.175.52.87"
+            echo "Successfully Deployed App and Restored Kali SSH Access at http://52.175.52.87"
         }
         failure {
             echo "Deployment Failed!"
