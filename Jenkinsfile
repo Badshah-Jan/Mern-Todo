@@ -13,8 +13,8 @@ pipeline {
             steps {
                 sh '''
                     echo "Deploying MERN Todo App directly on this VM..."
-                    docker-compose down || true
-                    docker-compose up -d --build
+                    docker compose down || docker-compose down || true
+                    docker compose up -d --build || docker-compose up -d --build
                 '''
             }
         }
