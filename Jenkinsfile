@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     environment {
-        // Space-separated list of all Target VMs
-        DEPLOY_SERVER_IPS = '20.74.244.184 20.74.234.223'
+        // Active Target Azure VMs (from Terraform output)
+        DEPLOY_SERVER_IPS = '20.74.234.223 20.74.244.36'
         SSH_USER          = 'azureuser'
         SSH_CRED_ID       = 'azure-vm-ssh-key' // Jenkins Credentials ID
         REPO_URL          = 'https://github.com/Badshah-Jan/Mern-Todo.git'
@@ -54,8 +54,8 @@ pipeline {
     post {
         success {
             echo "🎉 SUCCESS: MERN App Live on all Target VMs!"
-            echo "1. http://20.74.244.184"
-            echo "2. http://20.74.234.223"
+            echo "1. http://20.74.234.223"
+            echo "2. http://20.74.244.36"
         }
         failure {
             echo "❌ FAILURE: Deployment failed on one or more VMs. Check logs."
